@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-heading">
+    <h1>Validate</h1>
+    <p>Compare filename dates with embedded metadata dates. Filesystem created or modified dates are not used.</p>
+</section>
+
+<section class="status-bar status-{{ status | lower }}">
+    <span>Status</span>
+    <strong>{{ status }}</strong>
+</section>
+
+{% if error %}
+<section class="message error-message">{{ error }}</section>
+{% endif %}
+
+<form class="form-panel" method="post" action="/validate/start">
+    <div class="field">
+        <label for="folder-to-validate">Folder to validate</label>
+        <input id="folder-to-validate" name="folder_to_validate" type="text" value="{{ form.folder_to_validate }}" placeholder="D:\Organized Media\1403" required>
+    </div>
+
+    <div class="field-grid">
+        <div class="field">
+            <label for="filename-date-format">Filename date format</label>
+            <select id="filename-date-format" name="filename_date_format">
+                <option value="auto" {% if form.filename_date_format == "auto" %}selected{% endif %}>Auto detect</option>
+                <option value="jalali" {% if form.filename_date_format == "jalali" %}selected{% endif %}>Jalali only</option>
+                <option value="gregorian" {% if form.filename_date_format == "gregorian" %}selected{% endif %}>Gregorian only</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="compare-level">Compare level</label>
+            <select id="compare-level" name="compare_level">
+                <option value="date_only" {% if form.compare_level == "date_only" %}selected{% endif %}>Date only</option>
+                <option value="date_time" {% if form.compare_level == "date_time" %}selected{% endif %}>Date + time</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="field-grid">
+        <div class="field">
+            <label for="allowed-difference-days">Allowed difference days</label>
+            <input id="allowed-difference-days" name="allowed_difference_days" type="number" min="0" value="{{ form.allowed_difference_days }}">
+        </div>
+
+        <div class="field">
+            <label for="mismatch-action">Mismatch action</label>
+            <select id="mismatch-action" name="mismatch_action">
+                <option value="report" {% if form.mismatch_action == "report" %}selected{% endif %}>Report only</option>
+                <option value="copy" {% if form.mismatch_action == "copy" %}selected{% endif %}>Copy mismatched files</option>
+                <option value="move" {% if form.mismatch_action == "move" %}selected{% endif %}>Move mismatched files</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="field">
+        <label for="mismatch-output-folder">Mismatch output folder</label>
+        <input id="mismatch-output-folder" name="mismatch_output_folder" type="text" value="{{ form.mismatch_output_folder }}" placeholder="D:\Validation Mismatches">
+    </div>
+
+    <div class="button-row">
+        <button type="submit">Start Validation</button>
+    </div>
+</form>
+
+{% if result %}
+<section class="result-panel">
+    <div class="result-header">
+        <h2>Validation Report</h2>
+        <a class="download-link" href="/logs/{{ result.log_filename }}">Download CSV</a>
+    </div>
+    <dl class="summary-grid">
+        <div><dt>Total files</dt><dd>{{ result.summary.total_files }}</dd></div>
+        <div><dt>OK</dt><dd>{{ result.summary.ok }}</dd></div>
+        <div><dt>Mismatches</dt><dd>{{ result.summary.mismatches }}</dd></div>
+        <div><dt>Errors</dt><dd>{{ result.summary.errors }}</dd></div>
+    </dl>
+
+    {% if result.summary.status_counts %}
+    <div class="status-list">
+        {% for name, count in result.summary.status_counts.items() %}
+        <span>{{ name }}: {{ count }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

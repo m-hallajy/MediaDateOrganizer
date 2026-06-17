@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MediaDateOrganizer</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+    <header class="app-header">
+        <div class="shell header-inner">
+            <a class="brand" href="/">MediaDateOrganizer</a>
+            <nav class="tabs" aria-label="Primary navigation">
+                <a class="tab{% if active_page == 'organize' %} active{% endif %}" href="/organize">Organize</a>
+                <a class="tab{% if active_page == 'validate' %} active{% endif %}" href="/validate">Validate</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="shell page">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

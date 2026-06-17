@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-heading">
+    <h1>Organize</h1>
+    <p>Copy or move files into Jalali year/month folders using filename dates first, embedded metadata second, and unknown folders when no reliable date exists.</p>
+</section>
+
+<section class="status-bar status-{{ status | lower }}">
+    <span>Status</span>
+    <strong>{{ status }}</strong>
+</section>
+
+{% if error %}
+<section class="message error-message">{{ error }}</section>
+{% endif %}
+
+<form class="form-panel" method="post" action="/organize/preview">
+    <div class="field">
+        <label for="input-folder">Input folder</label>
+        <input id="input-folder" name="input_folder" type="text" value="{{ form.input_folder }}" placeholder="D:\Photos\Sample Folder" required>
+    </div>
+
+    <div class="field">
+        <label for="output-folder">Output folder</label>
+        <input id="output-folder" name="output_folder" type="text" value="{{ form.output_folder }}" placeholder="D:\Organized Media" required>
+    </div>
+
+    <div class="field">
+        <label for="mode">Mode</label>
+        <select id="mode" name="mode">
+            <option value="copy" {% if form.mode == "copy" %}selected{% endif %}>Copy</option>
+            <option value="move" {% if form.mode == "move" %}selected{% endif %}>Move</option>
+        </select>
+    </div>
+
+    <div class="button-row">
+        <button type="submit" formaction="/organize/preview">Preview Scan</button>
+        <button type="submit" formaction="/organize/start">Start Organizing</button>
+    </div>
+</form>
+
+{% if preview %}
+<section class="result-panel">
+    <h2>Preview</h2>
+    <dl class="summary-grid">
+        <div><dt>Total files</dt><dd>{{ preview.total_files }}</dd></div>
+        <div><dt>Images</dt><dd>{{ preview.images }}</dd></div>
+        <div><dt>Videos</dt><dd>{{ preview.videos }}</dd></div>
+        <div><dt>Non-media files</dt><dd>{{ preview.non_media_files }}</dd></div>
+        <div><dt>Media with detected date</dt><dd>{{ preview.media_with_detected_date }}</dd></div>
+        <div><dt>Unknown date media</dt><dd>{{ preview.unknown_date_media }}</dd></div>
+        <div><dt>Estimated duplicates</dt><dd>{{ preview.estimated_duplicates }}</dd></div>
+    </dl>
+</section>
+{% endif %}
+
+{% if result %}
+<section class="result-panel">
+    <div class="result-header">
+        <h2>Organize Report</h2>
+        <a class="download-link" href="/logs/{{ result.log_filename }}">Download CSV</a>
+    </div>
+    <dl class="summary-grid">
+        <div><dt>Total files</dt><dd>{{ result.summary.total_files }}</dd></div>
+        <div><dt>Images</dt><dd>{{ result.summary.images }}</dd></div>
+        <div><dt>Videos</dt><dd>{{ result.summary.videos }}</dd></div>
+        <div><dt>Non-media files</dt><dd>{{ result.summary.non_media_files }}</dd></div>
+        <div><dt>Media with detected date</dt><dd>{{ result.summary.media_with_detected_date }}</dd></div>
+        <div><dt>Unknown date media</dt><dd>{{ result.summary.unknown_date_media }}</dd></div>
+        <div><dt>Duplicates renamed</dt><dd>{{ result.summary.estimated_duplicates }}</dd></div>
+    </dl>
+</section>
+{% endif %}
+{% endblock %}
